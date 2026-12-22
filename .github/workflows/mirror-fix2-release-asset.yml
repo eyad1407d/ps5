@@ -1,0 +1,42 @@
+
+name: Mirror ERO1 FIX2 release asset
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download FIX2 release asset and calculate SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          URL='https://github.com/eyad1407d/ps5/releases/download/ERO1-NATIVE-KERNEL-OPENWRT-FIX2-UBUS23-REBUILD-KIT/ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz'
+          FILE='ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz'
+
+          curl --fail --location --retry 5 --retry-all-errors "$URL" --output "$FILE"
+
+          test -s "$FILE"
+
+          echo "Downloaded file:"
+          ls -lh "$FILE"
+
+          echo "SHA256:"
+          sha256sum "$FILE" | tee SHA256SUM.txt
+
+      - name: Upload downloaded archive as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERO1-FIX2-TAR-GZ
+          path: |
+            ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz
+            SHA256SUM.txt
+          if-no-files-found: error
+          retention-days: 7
