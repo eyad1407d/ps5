@@ -1,0 +1,40 @@
+
+name: ERO1 FIX2 Asset Recovery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download FIX2 archive
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          URL='https://github.com/eyad1407d/ps5/releases/download/ERO1-NATIVE-KERNEL-OPENWRT-FIX2-UBUS23-REBUILD-KIT/ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz'
+          FILE='ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz'
+
+          curl -fL --retry 5 --retry-all-errors "$URL" -o "$FILE"
+          test -s "$FILE"
+
+          echo "File size:"
+          stat -c%s "$FILE"
+
+          echo "SHA256:"
+          sha256sum "$FILE" | tee SHA256SUM.txt
+
+      - name: Save archive as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERO1-FIX2-RECOVERED
+          path: |
+            ERO1-NATIVE-KERNEL-OPENWRT-FIX2-20261222-180908.tar.gz
+            SHA256SUM.txt
+          if-no-files-found: error
+          retention-days: 7
