@@ -1,0 +1,50 @@
+
+name: ERO1 FIX8 Temporary Asset Bridge
+
+on:
+  push:
+    branches:
+      - chatgpt/ero1-fix8-asset-bridge-20261223
+    paths:
+      - .github/workflows/ero1-fix8-asset-bridge.yml
+
+permissions:
+  contents: read
+
+jobs:
+  retrieve-verified-release-asset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Download and verify the exact public release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          URL='https://github.com/eyad1407d/ps5/releases/download/ERO1-NATIVE-KERNEL-OPENWRT-FIX2-UBUS23-REBUILD-KIT/ERO1-FIX8-R2A-VERIFIED-INPUTS-REDACTED-20261223-141808.zip'
+
+          FILE='ERO1-FIX8-R2A-VERIFIED-INPUTS-REDACTED-20261223-141808.zip'
+
+          EXPECTED_SHA256='465b88b3627a8f6ea225139d913666cd4f8ca3cadc3d0de7c63acd2510acef07'
+
+          EXPECTED_SIZE='20139182'
+
+          curl --fail --location --retry 3 --retry-delay 2 --output "$FILE" "$URL"
+
+          ACTUAL_SHA256="$(sha256sum "$FILE" | awk '{print $1}')"
+          ACTUAL_SIZE="$(stat -c '%s' "$FILE")"
+
+          echo "ASSET_SHA256=$ACTUAL_SHA256"
+          echo "ASSET_SIZE=$ACTUAL_SIZE"
+
+          test "$ACTUAL_SHA256" = "$EXPECTED_SHA256"
+          test "$ACTUAL_SIZE" = "$EXPECTED_SIZE"
+
+      - name: Upload verified ZIP as a short-lived Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ERO1-FIX8-RETRIEVED-VERIFIED-INPUTS
+          path: ERO1-FIX8-R2A-VERIFIED-INPUTS-REDACTED-20261223-141808.zip
+          if-no-files-found: error
+          retention-days: 2
